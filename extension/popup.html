@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:320px;font-family:'Segoe UI',sans-serif;background:#0d1117;color:#e6edf3;font-size:14px}
+.header{background:#161b22;padding:16px 18px;border-bottom:1px solid #30363d;display:flex;align-items:center;gap:10px}
+.header-icon{font-size:20px}
+.header h1{font-size:14px;font-weight:600;color:#10d9a0}
+.header p{font-size:11px;color:#6b7280;margin-top:1px}
+.body{padding:14px 16px}
+.detected{background:rgba(16,217,160,0.08);border:1px solid rgba(16,217,160,0.2);border-radius:8px;padding:8px 12px;font-size:12px;color:#10d9a0;margin-bottom:12px;display:none}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;margin-bottom:10px}
+.card .label{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.card .val{font-size:13px;color:#e6edf3;font-weight:500;word-break:break-all}
+.card .url{font-size:11px;color:#58a6ff;margin-top:4px;word-break:break-all}
+.btn{width:100%;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:8px;transition:opacity 0.2s;font-family:'Segoe UI',sans-serif}
+.btn:hover{opacity:0.85}
+.btn-green{background:#10d9a0;color:#000}
+.btn-blue{background:#1f6feb;color:#fff}
+.btn-gray{background:#21262d;color:#8b949e;border:1px solid #30363d}
+.status{font-size:12px;color:#6b7280;text-align:center;line-height:1.5;margin-top:6px;padding:8px;background:#0d1117;border-radius:6px}
+.site-select{width:100%;background:#21262d;border:1px solid #30363d;color:#e6edf3;border-radius:6px;padding:6px 10px;font-size:13px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-icon">🤖</div>
+  <div><h1>AI Job Agent</h1><p>v3.0 — Full Edition</p></div>
+</div>
+<div class="body">
+  <div class="detected" id="detected">✓ Job page detected!</div>
+  <div class="card">
+    <div class="label">Current Page</div>
+    <div class="val" id="pg-title">Loading...</div>
+    <div class="url" id="pg-url"></div>
+  </div>
+  <div class="card">
+    <div class="label">Site Type</div>
+    <select class="site-select" id="site-type">
+      <option value="generic">Generic (auto-detect)</option>
+      <option value="greenhouse">Greenhouse</option>
+      <option value="lever">Lever</option>
+      <option value="workday">Workday</option>
+      <option value="internshala">Internshala</option>
+      <option value="naukri">Naukri</option>
+      <option value="demoqa">DemoQA (testing)</option>
+    </select>
+  </div>
+  <button class="btn btn-green" onclick="copyToQueue()">⚡ Add to Job Queue</button>
+  <button class="btn btn-blue" onclick="chrome.tabs.create({url:'http://localhost:3000'})">📊 Open Dashboard</button>
+  <button class="btn btn-gray" onclick="chrome.tabs.create({url:'http://localhost:3000/#jobs'})">+ Manage Queue</button>
+  <div class="status" id="status-msg">Open a job listing page and click "Add to Job Queue"</div>
+</div>
+<script>
+chrome.tabs.query({active:true,currentWindow:true},tabs=>{
+  const tab=tabs[0];
+  document.getElementById('pg-title').textContent=tab.title.slice(0,55)+(tab.title.length>55?'...':'');
+  document.getElementById('pg-url').textContent=tab.url;
+  const kw=['apply','career','job','position','opening','hiring','vacancy','intern'];
+  if(kw.some(k=>tab.url.toLowerCase().includes(k)||tab.title.toLowerCase().includes(k)))
+    document.getElementById('detected').style.display='block';
+  const siteMap={greenhouse:'greenhouse',lever:'lever',workday:'workday',internshala:'internshala',naukri:'naukri',demoqa:'demoqa'};
+  for(const[k,v]of Object.entries(siteMap)){
+    if(tab.url.includes(k)){document.getElementById('site-type').value=v;break;}
+  }
+});
+
+function copyToQueue(){
+  chrome.tabs.query({active:true,currentWindow:true},tabs=>{
+    const tab=tabs[0];
+    const site=document.getElementById('site-type').value;
+    const data=JSON.stringify({url:tab.url,company:'(edit company name)',role:'(edit role)',site,description:''});
+    navigator.clipboard.writeText(data).then(()=>{
+      document.getElementById('status-msg').textContent='✅ Copied! Paste into jobs.json or use the dashboard Job Queue tab to add this job.';
+    });
+    chrome.tabs.create({url:'http://localhost:3000'});
+  });
+}
+</script>
+</body>
+</html>

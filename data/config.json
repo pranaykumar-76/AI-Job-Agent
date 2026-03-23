@@ -1,0 +1,29 @@
+{
+  "email": {
+    "enabled": false,
+    "service": "gmail",
+    "user": "your-gmail@gmail.com",
+    "pass": "your-app-password-here",
+    "notifyTo": "your-gmail@gmail.com"
+  },
+  "ai": {
+    "enabled": false,
+    "apiKey": "your-claude-or-openai-key-here",
+    "provider": "claude",
+    "model": "claude-3-haiku-20240307"
+  },
+  "scheduler": {
+    "enabled": false,
+    "cronTime": "0 9 * * *",
+    "timezone": "Asia/Kolkata"
+  },
+  "bot": {
+    "headless": false,
+    "slowMo": 80,
+    "retries": 3,
+    "delayBetweenJobs": 4000
+  },
+  "dashboard": {
+    "port": 3000
+  }
+}

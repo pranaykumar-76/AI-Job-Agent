@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Job Agent — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080a0f;--s1:#0f1117;--s2:#161a23;--s3:#1d2230;
+  --border:#252b38;--border2:#2f3847;
+  --text:#e2e8f4;--muted:#7a8499;--hint:#4a5568;
+  --green:#10d9a0;--blue:#5b9cf6;--amber:#f5a623;
+  --red:#f56565;--purple:#a78bfa;
+  --green-bg:rgba(16,217,160,0.08);--blue-bg:rgba(91,156,246,0.08);
+  --amber-bg:rgba(245,166,35,0.08);--red-bg:rgba(245,101,101,0.08);
+  --purple-bg:rgba(167,139,250,0.08);
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+a{color:var(--blue);text-decoration:none}
+
+/* ── Layout ── */
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{background:var(--s1);border-right:1px solid var(--border);padding:24px 0;display:flex;flex-direction:column}
+.logo{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.logo-mark{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;color:var(--green);letter-spacing:-0.5px}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;border-left:2px solid transparent;transition:all 0.15s}
+.nav-item:hover{color:var(--text);background:var(--s2)}
+.nav-item.active{color:var(--green);border-left-color:var(--green);background:var(--green-bg)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border)}
+.run-btn{width:100%;padding:10px;background:var(--green);color:#000;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:opacity 0.2s}
+.run-btn:hover{opacity:0.85}
+
+/* ── Main ── */
+.main{overflow:hidden;display:flex;flex-direction:column}
+.topbar{padding:20px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--s1)}
+.page-title{font-size:18px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.badge-live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);font-family:'JetBrains Mono',monospace}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.content{padding:28px 32px;flex:1;overflow-y:auto}
+
+/* ── Pages ── */
+.page{display:none}.page.active{display:block}
+
+/* ── Stats ── */
+.stats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:28px}
+.stat{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:18px 16px;text-align:center;cursor:pointer;transition:border-color 0.2s}
+.stat:hover{border-color:var(--border2)}
+.stat.active-filter{border-color:var(--green)}
+.stat-n{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600;line-height:1;margin-bottom:4px}
+.stat-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.c-g{color:var(--green)}.c-b{color:var(--blue)}.c-a{color:var(--amber)}.c-r{color:var(--red)}.c-p{color:var(--purple)}.c-m{color:var(--muted)}
+
+/* ── Toolbar ── */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;outline:none}
+.search:focus{border-color:var(--border2)}
+.search::placeholder{color:var(--hint)}
+.btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--s2);color:var(--muted);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.btn:hover{border-color:var(--border2);color:var(--text)}
+.btn.primary{background:var(--green);color:#000;border-color:var(--green)}
+.btn.primary:hover{opacity:0.88}
+.btn.danger{background:var(--red-bg);color:var(--red);border-color:rgba(245,101,101,0.25)}
+
+/* ── Table ── */
+.table-wrap{background:var(--s1);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{padding:12px 18px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;background:var(--s2);border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--s2)}
+td{padding:13px 18px;font-size:14px;vertical-align:middle}
+.company-name{font-weight:600;color:var(--text);margin-bottom:2px}
+.role-name{font-size:12px;color:var(--muted)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-Applied  {background:var(--blue-bg);color:var(--blue);border:1px solid rgba(91,156,246,0.2)}
+.badge-Interview{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,166,35,0.2)}
+.badge-Rejected {background:var(--red-bg);color:var(--red);border:1px solid rgba(245,101,101,0.2)}
+.badge-Offer    {background:var(--green-bg);color:var(--green);border:1px solid rgba(16,217,160,0.2)}
+.score{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600}
+.score.high{color:var(--green)}.score.mid{color:var(--amber)}.score.low{color:var(--red)}
+.sel{background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font-size:12px;font-family:'Outfit',sans-serif;cursor:pointer}
+.icon-btn{background:transparent;border:none;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px;font-size:14px;transition:all 0.15s}
+.icon-btn:hover{background:var(--s3);color:var(--red)}
+.ss-link{color:var(--purple);font-size:12px;font-family:'JetBrains Mono',monospace}
+.empty-state{text-align:center;padding:64px 20px;color:var(--muted)}
+.empty-state h3{font-size:18px;color:var(--text);margin-bottom:8px}
+.empty-state p{font-size:14px;line-height:1.6}
+
+/* ── Jobs Manager ── */
+.jobs-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.jobs-header h2{font-size:16px;font-weight:600}
+.job-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;transition:border-color 0.15s}
+.job-card:hover{border-color:var(--border2)}
+.job-meta{flex:1}
+.job-company{font-weight:600;margin-bottom:3px}
+.job-role{font-size:13px;color:var(--muted);margin-bottom:6px}
+.job-url{font-size:12px;color:var(--blue);font-family:'JetBrains Mono',monospace;word-break:break-all}
+.job-site-pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;background:var(--purple-bg);color:var(--purple);border:1px solid rgba(167,139,250,0.2);margin-left:8px}
+
+/* ── Add job form ── */
+.add-form{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:24px}
+.add-form h3{font-size:15px;font-weight:600;margin-bottom:18px;color:var(--text)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted);font-weight:500}
+input,select,textarea{background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-family:'Outfit',sans-serif;font-size:14px;outline:none;transition:border-color 0.15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--border2)}
+textarea{resize:vertical;min-height:70px}
+select option{background:var(--s2)}
+
+/* ── Cover letter modal ── */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:28px;width:560px;max-width:90vw;max-height:80vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:16px}
+.modal-text{font-size:14px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
+.modal-close{float:right;background:var(--s2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:'Outfit',sans-serif}
+
+/* ── Notes ── */
+.notes-area{width:100%;background:var(--s2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px 10px;font-family:'Outfit',sans-serif;font-size:13px;resize:vertical;min-height:50px;outline:none}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">AI Job Agent</div>
+    <div class="logo-sub">v3.0 — Full Edition</div>
+  </div>
+  <div class="nav-item active" onclick="showPage('applications',this)"><span class="nav-icon">📋</span> Applications</div>
+  <div class="nav-item" onclick="showPage('jobs',this)"><span class="nav-icon">🎯</span> Job Queue</div>
+  <div class="nav-item" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span> Settings</div>
+  <div class="sidebar-footer">
+    <button class="run-btn" onclick="runBot()">▶ Run Bot Now</button>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Applications</div>
+    <div class="topbar-right">
+      <div class="badge-live"><div class="dot"></div><span id="last-upd">live</span></div>
+      <button class="btn" onclick="loadData()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Applications Page -->
+    <div class="page active" id="page-applications">
+      <div class="stats-grid">
+        <div class="stat" onclick="filterBy('all',this)">
+          <div class="stat-n c-m" id="s-total">0</div><div class="stat-l">Total</div>
+        </div>
+        <div class="stat" onclick="filterBy('today',this)">
+          <div class="stat-n c-g" id="s-today">0</div><div class="stat-l">Today</div>
+        </div>
+        <div class="stat" onclick="filterBy('Applied',this)">
+          <div class="stat-n c-b" id="s-applied">0</div><div class="stat-l">Applied</div>
+        </div>
+        <div class="stat" onclick="filterBy('Interview',this)">
+          <div class="stat-n c-a" id="s-interview">0</div><div class="stat-l">Interview</div>
+        </div>
+        <div class="stat" onclick="filterBy('Rejected',this)">
+          <div class="stat-n c-r" id="s-rejected">0</div><div class="stat-l">Rejected</div>
+        </div>
+        <div class="stat" onclick="filterBy('Offer',this)">
+          <div class="stat-n c-g" id="s-offer">0</div><div class="stat-l">Offer 🎉</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input class="search" id="search-input" placeholder="Search company or role..." oninput="renderApps()"/>
+        <button class="btn" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Company</th><th>Role</th><th>Date</th>
+            <th>Match</th><th>Status</th><th>Update</th>
+            <th>Cover Letter</th><th>Screenshot</th><th>Del</th>
+          </tr></thead>
+          <tbody id="app-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Jobs Page -->
+    <div class="page" id="page-jobs">
+      <div class="add-form">
+        <h3>+ Add Job to Queue</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Company Name</label><input id="j-company" placeholder="Google"/></div>
+          <div class="form-group"><label>Role / Job Title</label><input id="j-role" placeholder="Frontend Developer"/></div>
+          <div class="form-group full"><label>Job URL</label><input id="j-url" placeholder="https://jobs.example.com/apply"/></div>
+          <div class="form-group"><label>Site Type</label>
+            <select id="j-site">
+              <option value="generic">Generic (auto-detect)</option>
+              <option value="demoqa">DemoQA (testing)</option>
+              <option value="greenhouse">Greenhouse</option>
+              <option value="lever">Lever</option>
+              <option value="workday">Workday</option>
+              <option value="internshala">Internshala</option>
+              <option value="naukri">Naukri</option>
+            </select>
+          </div>
+          <div class="form-group full"><label>Job Description (for AI match score + cover letter)</label>
+            <textarea id="j-desc" placeholder="Paste the job description here..."></textarea>
+          </div>
+        </div>
+        <button class="btn primary" onclick="addJob()">Add to Queue</button>
+      </div>
+
+      <div class="jobs-header">
+        <h2>Current Job Queue (<span id="jobs-count">0</span> jobs)</h2>
+        <button class="btn primary" onclick="runBot()">▶ Run Bot on All</button>
+      </div>
+      <div id="jobs-list"></div>
+    </div>
+
+    <!-- Settings Page -->
+    <div class="page" id="page-settings">
+      <div class="add-form">
+        <h3>⚙️ How to Configure Features</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.8">
+          All settings are in <code style="background:var(--s2);padding:2px 6px;border-radius:4px;color:var(--green)">data/config.json</code> — open it in VS Code to enable features:
+        </p>
+        <br/>
+        <div style="display:grid;gap:14px">
+          <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <div style="font-weight:600;margin-bottom:6px;color:var(--green)">📧 Email Notifications</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.7">Set <code>"enabled": true</code>, add your Gmail and App Password.<br/>Get App Password: Google Account → Security → 2-Step Verification → App Passwords</div>
+          </div>
+          <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <div style="font-weight:600;margin-bottom:6px;color:var(--blue)">🤖 AI Cover Letters & Match Score</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.7">Set <code>"enabled": true</code>, add your Claude or OpenAI API key.<br/>Claude API: console.anthropic.com → API Keys<br/>OpenAI API: platform.openai.com → API Keys</div>
+          </div>
+          <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <div style="font-weight:600;margin-bottom:6px;color:var(--amber)">⏰ Auto Scheduler</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.7">Set <code>"enabled": true</code> and run <code>npm run schedule</code>.<br/>Default: runs every day at 9:00 AM India time.<br/>Change <code>"cronTime"</code> to customize the schedule.</div>
+          </div>
+          <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <div style="font-weight:600;margin-bottom:6px;color:var(--purple)">👤 Your Profile</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.7">Edit <code>data/userData.json</code> — update name, email, phone, skills, etc.<br/>Add your resume PDF at <code>data/resume.pdf</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="add-form" style="margin-top:20px">
+        <h3>🔌 Chrome Extension Setup</h3>
+        <div style="font-size:14px;color:var(--muted);line-height:1.9">
+          1. Open Chrome → go to <code style="background:var(--s2);padding:1px 6px;border-radius:4px">chrome://extensions/</code><br/>
+          2. Turn ON <strong style="color:var(--text)">Developer mode</strong> (top right toggle)<br/>
+          3. Click <strong style="color:var(--text)">Load unpacked</strong><br/>
+          4. Select the <code style="background:var(--s2);padding:1px 6px;border-radius:4px">extension/</code> folder from this project<br/>
+          5. The 🤖 icon appears in your Chrome toolbar<br/>
+          6. Browse to any job page → click the icon → copy the URL → paste into Job Queue above
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- Cover Letter Modal -->
+<div class="modal-backdrop" id="cl-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕ Close</button>
+    <h3>AI Cover Letter</h3>
+    <div class="modal-text" id="cl-text"></div>
+  </div>
+</div>
+
+<script>
+let allApps = [], currentFilter = 'all';
+
+async function loadData() {
+  const [stats, apps] = await Promise.all([
+    fetch('/api/stats').then(r=>r.json()),
+    fetch('/api/applications').then(r=>r.json())
+  ]);
+  document.getElementById('s-total').textContent    = stats.total;
+  document.getElementById('s-today').textContent    = stats.today;
+  document.getElementById('s-applied').textContent  = stats.applied;
+  document.getElementById('s-interview').textContent= stats.interview;
+  document.getElementById('s-rejected').textContent = stats.rejected;
+  document.getElementById('s-offer').textContent    = stats.offer;
+  allApps = apps.reverse();
+  document.getElementById('last-upd').textContent = new Date().toLocaleTimeString();
+  renderApps();
+  loadJobs();
+}
+
+function renderApps() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let list = allApps;
+  if (currentFilter !== 'all' && currentFilter !== 'today') list = list.filter(a=>a.status===currentFilter);
+  if (currentFilter === 'today') list = list.filter(a=>new Date(a.date).toDateString()===new Date().toDateString());
+  if (q) list = list.filter(a=>a.company.toLowerCase().includes(q)||a.role.toLowerCase().includes(q));
+
+  const tbody = document.getElementById('app-tbody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state">
+      <h3>No applications found</h3>
+      <p>Run <code>npm start</code> to start applying, or adjust your filter.</p>
+    </div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((a,i) => {
+    const score = a.matchScore !== null && a.matchScore !== undefined
+      ? `<span class="score ${a.matchScore>=70?'high':a.matchScore>=50?'mid':'low'}">${a.matchScore}%</span>`
+      : '<span style="color:var(--hint)">—</span>';
+    const date = new Date(a.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+    return `<tr>
+      <td class="mono">${i+1}</td>
+      <td><div class="company-name">${a.company}</div></td>
+      <td><div class="role-name">${a.role}</div></td>
+      <td class="mono">${date}</td>
+      <td>${score}</td>
+      <td><span class="badge badge-${a.status}">${a.status}</span></td>
+      <td><select class="sel" onchange="updateStatus(${a.id},this.value)">
+        <option ${a.status==='Applied'?'selected':''}>Applied</option>
+        <option ${a.status==='Interview'?'selected':''}>Interview</option>
+        <option ${a.status==='Rejected'?'selected':''}>Rejected</option>
+        <option ${a.status==='Offer'?'selected':''}>Offer</option>
+      </select></td>
+      <td>${a.coverLetter
+        ? `<button class="btn" style="font-size:12px;padding:4px 10px" onclick="showCoverLetter(${a.id})">View</button>`
+        : '<span style="color:var(--hint);font-size:12px">—</span>'}</td>
+      <td>${a.screenshot
+        ? `<a class="ss-link" href="/screenshots/${a.screenshot}" target="_blank">📷 view</a>`
+        : '<span style="color:var(--hint);font-size:12px">—</span>'}</td>
+      <td><button class="icon-btn" onclick="deleteApp(${a.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterBy(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.stat').forEach(s=>s.classList.remove('active-filter'));
+  if(el) el.classList.add('active-filter');
+  renderApps();
+}
+
+async function updateStatus(id, status) {
+  await fetch(`/api/applications/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+  await loadData();
+}
+
+async function deleteApp(id) {
+  if (!confirm('Delete this application?')) return;
+  await fetch(`/api/applications/${id}`,{method:'DELETE'});
+  await loadData();
+}
+
+function showCoverLetter(id) {
+  const app = allApps.find(a=>a.id===id);
+  if (!app || !app.coverLetter) return;
+  document.getElementById('cl-text').textContent = app.coverLetter;
+  document.getElementById('cl-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('cl-modal').classList.remove('open'); }
+
+async function loadJobs() {
+  const jobs = await fetch('/api/jobs').then(r=>r.json());
+  document.getElementById('jobs-count').textContent = jobs.length;
+  const list = document.getElementById('jobs-list');
+  if (!jobs.length) {
+    list.innerHTML = `<div class="empty-state"><h3>No jobs in queue</h3><p>Add jobs above to get started.</p></div>`;
+    return;
+  }
+  list.innerHTML = jobs.map((j,i)=>`
+    <div class="job-card">
+      <div class="job-meta">
+        <div class="job-company">${j.company} <span class="job-site-pill">${j.site||'generic'}</span></div>
+        <div class="job-role">${j.role}</div>
+        <div class="job-url"><a href="${j.url}" target="_blank">${j.url}</a></div>
+        ${j.description ? `<div style="margin-top:6px;font-size:12px;color:var(--hint)">${j.description.slice(0,80)}...</div>` : ''}
+      </div>
+      <button class="icon-btn" onclick="deleteJob(${i})" title="Remove">✕</button>
+    </div>
+  `).join('');
+}
+
+async function addJob() {
+  const company = document.getElementById('j-company').value.trim();
+  const role    = document.getElementById('j-role').value.trim();
+  const url     = document.getElementById('j-url').value.trim();
+  const site    = document.getElementById('j-site').value;
+  const desc    = document.getElementById('j-desc').value.trim();
+  if (!company || !role || !url) { alert('Please fill Company, Role, and URL'); return; }
+  await fetch('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({company,role,url,site,description:desc})});
+  document.getElementById('j-company').value='';
+  document.getElementById('j-role').value='';
+  document.getElementById('j-url').value='';
+  document.getElementById('j-desc').value='';
+  await loadJobs();
+}
+
+async function deleteJob(i) {
+  if (!confirm('Remove this job from the queue?')) return;
+  await fetch(`/api/jobs/${i}`,{method:'DELETE'});
+  await loadJobs();
+}
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = {applications:'Applications',jobs:'Job Queue',settings:'Settings & Help'};
+  document.getElementById('page-title').textContent = titles[id]||id;
+}
+
+function runBot() {
+  alert('Go to your terminal and run:\n\n  npm start\n\nThe bot will open Chrome and apply to all jobs in the queue!');
+}
+
+function exportCSV() {
+  const header = 'Company,Role,Status,Match Score,Date\n';
+  const rows = allApps.map(a=>`"${a.company}","${a.role}","${a.status}","${a.matchScore||''}","${new Date(a.date).toLocaleDateString()}"`).join('\n');
+  const blob = new Blob([header+rows],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'applications.csv';
+  a.click();
+}
+
+loadData();
+setInterval(loadData, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "AI Job Agent",
+  "version": "3.0",
+  "description": "Detect job pages and send to AI Job Agent bot",
+  "permissions": ["activeTab", "scripting", "storage", "clipboardWrite"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI Job Agent"
+  },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"] }
+  ]
+}

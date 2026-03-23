@@ -1,0 +1,17 @@
+{
+  "firstName": "Pranay Kumar",
+  "lastName": "Gundappagari",
+  "email": "pranaygundappagari@gmail.com",
+  "phone": "6301719976",
+  "address": "Hyderabad, Telangana, India",
+  "linkedin": "https://linkedin.com/in/yourprofile",
+  "github": "https://github.com/yourgithub",
+  "portfolio": "https://yourportfolio.com",
+  "resumePath": "./data/resume.pdf",
+  "skills": ["JavaScript", "Python", "React", "Node.js", "SQL", "MongoDB"],
+  "experience": "2 years of experience in full stack web development building scalable applications",
+  "education": "B.Tech in Computer Science from XYZ University, 2023",
+  "coverLetter": "I am a passionate full-stack developer with 2 years of experience building scalable web applications. I am excited to bring my skills to your team and contribute meaningfully from day one.",
+  "jobTitles": ["Software Developer", "Frontend Developer", "Full Stack Developer", "React Developer"],
+  "minMatchScore": 65
+}

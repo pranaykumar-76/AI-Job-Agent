@@ -1,0 +1,6 @@
+REPLACE THIS FILE WITH YOUR REAL RESUME
+
+Please add your resume PDF here and rename it to:
+  resume.pdf
+
+The bot will upload this file automatically when applying to jobs.
